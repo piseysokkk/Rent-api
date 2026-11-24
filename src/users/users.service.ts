@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
@@ -22,25 +26,25 @@ export class UsersService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
     const user = this.usersRepository.create({
-        name: dto.name,
-        phone: dto.phone,
-        email: dto.email ?? null,
-        role: dto.role,
-        passwordHash,
+      name: dto.name,
+      phone: dto.phone,
+      email: dto.email ?? null,
+      role: dto.role,
+      passwordHash,
     });
     const saved = await this.usersRepository.save(user);
 
     return this.findOne(saved.id);
   }
 
-  findAll(){
-    return this.usersRepository.find({order: {createdAt: 'DESC'}})
+  findAll() {
+    return this.usersRepository.find({ order: { createdAt: 'DESC' } });
   }
 
-  async findOne(id: string){
-    const user = await this.usersRepository.findOne({where: {id}})
-    if(!user){
-        throw new NotFoundException('User not found')
+  async findOne(id: string) {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
     return user;
   }
