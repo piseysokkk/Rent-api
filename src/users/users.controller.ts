@@ -1,23 +1,17 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { Roles } from '../auth/decorators';
+import { UserRole } from './entities/user.entity';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
-  }
+ @Roles(UserRole.LANDLORD)
+ @Post('tenants')
+ createTenant(@Body() dto: CreateUserDto){
+    return this.usersService.create(dto, UserRole.TENANT)
+ }
 
-  @Get()
-  findAll(){
-    return this.usersService.findAll();
-  }
-
-  @Get(':id')
-  findOnd(@Param('id', ParseUUIDPipe) id: string){
-    return this.usersService.findOne(id);
-  }
 }

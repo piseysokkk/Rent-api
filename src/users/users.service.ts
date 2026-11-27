@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { User } from './entities/user.entity';
+import { User , UserRole } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 
@@ -16,7 +16,7 @@ export class UsersService {
     private readonly usersRepository: Repository<User>,
   ) {}
 
-  async create(dto: CreateUserDto) {
+  async create(dto: CreateUserDto, role: UserRole) {
     const existing = await this.usersRepository.findOne({
       where: { phone: dto.phone },
     });
@@ -29,7 +29,7 @@ export class UsersService {
       name: dto.name,
       phone: dto.phone,
       email: dto.email ?? null,
-      role: dto.role,
+      role,
       passwordHash,
     });
     const saved = await this.usersRepository.save(user);
@@ -37,9 +37,6 @@ export class UsersService {
     return this.findOne(saved.id);
   }
 
-  findAll() {
-    return this.usersRepository.find({ order: { createdAt: 'DESC' } });
-  }
 
   async findOne(id: string) {
     const user = await this.usersRepository.findOne({ where: { id } });
@@ -47,5 +44,12 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     return user;
+  }
+
+  findByPhoneWithPassword(phone: string){
+    return this.usersRepository.findOne({
+        where: {phone},
+        select: {id: true, name: true, phone: true, role: true, passwordHash: true}
+    })
   }
 }
